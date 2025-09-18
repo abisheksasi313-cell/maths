@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Math Quiz Chatbot</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #e6f0ff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+  }
+  #chat-container {
+    width: 400px;
+    height: 600px;
+    background: white;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  #chat-box {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+  }
+  .message {
+    max-width: 75%;
+    padding: 12px 18px;
+    margin-bottom: 12px;
+    border-radius: 20px;
+    clear: both;
+  }
+  .bot-message {
+    background-color: #007bff;
+    color: white;
+    float: left;
+  }
+  .user-message {
+    background-color: #28a745;
+    color: white;
+    float: right;
+  }
+  #input-area {
+    display: flex;
+    border-top: 1px solid #ddd;
+  }
+  #user-input {
+    flex: 1;
+    padding: 15px;
+    border: none;
+    font-size: 16px;
+  }
+  #user-input:focus {
+    outline: none;
+  }
+  #send-btn {
+    background-color: #007bff;
+    border: none;
+    color: white;
+    padding: 0 20px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  #send-btn:disabled {
+    background-color: #999;
+    cursor: not-allowed;
+  }
+</style>
+</head>
+<body>
+
+<div id="chat-container">
+  <div id="chat-box"></div>
+  <div id="input-area">
+    <input id="user-input" type="text" placeholder="Type your answer..." autocomplete="off" />
+    <button id="send-btn">Send</button>
+  </div>
+</div>
+
+<script>
+  const chatBox = document.getElementById('chat-box');
+  const userInput = document.getElementById('user-input');
+  const sendBtn = document.getElementById('send-btn');
+
+  const questions = [
+    { q: "What is 5 + 3?", a: "8" },
+    { q: "What is 12 - 7?", a: "5" },
+    { q: "What is 4 × 6?", a: "24" },
+    { q: "What is 20 ÷ 4?", a: "5" },
+    { q: "What is 15 + 10?", a: "25" },
+    { q: "What is 9 - 3?", a: "6" },
+    { q: "What is 7 × 7?", a: "49" },
+    { q: "What is 36 ÷ 6?", a: "6" },
+    { q: "What is 8 + 12?", a: "20" },
+    { q: "What is 14 - 5?", a: "9" }
+  ];
+
+  let currentQuestion = 0;
+  let score = 0;
+
+  function addMessage(text, sender) {
+    const messageDiv = document.createElement('div');
+    messageDiv.classList.add('message', sender === 'bot' ? 'bot-message' : 'user-message');
+    messageDiv.textContent = text;
+    chatBox.appendChild(messageDiv);
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+
+  function askQuestion() {
+    if (currentQuestion < questions.length) {
+      addMessage(questions[currentQuestion].q, 'bot');
+    } else {
+      addMessage(`Quiz finished! Your score is ${score} out of ${questions.length}.`, 'bot');
+      userInput.disabled = true;
+      sendBtn.disabled = true;
+    }
+  }
+
+  function checkAnswer(answer) {
+    const correctAnswer = questions[currentQuestion].a;
+    if (answer.trim() === correctAnswer) {
+      addMessage("Correct!", 'bot');
+      score++;
+    } else {
+      addMessage(`Wrong! The correct answer is ${correctAnswer}.`, 'bot');
+    }
+    currentQuestion++;
+    setTimeout(askQuestion, 1200);
+  }
+
+  sendBtn.addEventListener('click', () => {
+    const answer = userInput.value;
+    if (answer === "") return; // ignore empty
+    addMessage(answer, 'user');
+    userInput.value = "";
+    checkAnswer(answer);
+  });
+
+  userInput.addEventListener('keypress', (event) => {
+    if (event.key === "Enter") {
+      sendBtn.click();
+    }
+  });
+
+  // Start the quiz
+  addMessage("Hello! Welcome to the Math Quiz. Let's start!", 'bot');
+  setTimeout(askQuestion, 1500);
+</script>
+
+</body>
+</html>
